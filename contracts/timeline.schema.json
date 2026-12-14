@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Edit decision list",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "sourceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revisionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceDurationMs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "targetDurationMs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "width": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "height": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fps": {
+      "type": "integer",
+      "const": 30
+    },
+    "sampleRate": {
+      "type": "integer",
+      "const": 48000
+    },
+    "totalFrames": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "segmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "audioAssetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "audioStartSample": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "audioSampleCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "outputStartFrame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outputFrameCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "clips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sceneId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceStartMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "sourceEndMs": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "outputStartFrame": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "outputFrameCount": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "cropMode": {
+                  "type": "string",
+                  "enum": [
+                    "fit",
+                    "blur-pad",
+                    "center",
+                    "tracked"
+                  ]
+                }
+              },
+              "required": [
+                "sceneId",
+                "sourceStartMs",
+                "sourceEndMs",
+                "outputStartFrame",
+                "outputFrameCount",
+                "cropMode"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "segmentId",
+          "audioAssetId",
+          "audioStartSample",
+          "audioSampleCount",
+          "outputStartFrame",
+          "outputFrameCount",
+          "clips"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "sourceId",
+    "revisionId",
+    "sourceDurationMs",
+    "targetDurationMs",
+    "width",
+    "height",
+    "fps",
+    "sampleRate",
+    "totalFrames",
+    "segments"
+  ],
+  "additionalProperties": false
+}

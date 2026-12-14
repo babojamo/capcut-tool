@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "sourceId": "fixture-01",
+  "sourceDurationMs": 12000,
+  "scenes": [
+    {
+      "sceneId": "s001",
+      "startMs": 0,
+      "endMs": 6000,
+      "frames": [
+        {
+          "frameId": "f001",
+          "sourceMs": 3000,
+          "relativePath": "evidence/frames/f001.jpg",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "transcriptIds": []
+    },
+    {
+      "sceneId": "s002",
+      "startMs": 6000,
+      "endMs": 12000,
+      "frames": [
+        {
+          "frameId": "f002",
+          "sourceMs": 9000,
+          "relativePath": "evidence/frames/f002.jpg",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "transcriptIds": []
+    }
+  ]
+}

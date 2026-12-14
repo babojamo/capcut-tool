@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "status": "ready",
+  "targetDurationMs": 6000,
+  "language": "en",
+  "title": "Changing colors",
+  "summary": "Two colors appear in succession.",
+  "segments": [
+    {
+      "segmentId": "n001",
+      "narration": "First, a red square appears.",
+      "eventIds": [
+        "e001"
+      ],
+      "candidateClips": [
+        {
+          "sceneId": "s001",
+          "startMs": 0,
+          "endMs": 6000
+        }
+      ],
+      "importance": 0.7
+    },
+    {
+      "segmentId": "n002",
+      "narration": "Then a blue square takes its place.",
+      "eventIds": [
+        "e002"
+      ],
+      "candidateClips": [
+        {
+          "sceneId": "s002",
+          "startMs": 6000,
+          "endMs": 12000
+        }
+      ],
+      "importance": 0.8
+    }
+  ],
+  "warnings": []
+}

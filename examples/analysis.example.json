@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "batchId": "b001",
+  "summary": "A red square appears, followed by a blue square.",
+  "events": [
+    {
+      "eventId": "e001",
+      "description": "A red square is visible.",
+      "certainty": "observed",
+      "confidence": 0.99,
+      "sceneIds": [
+        "s001"
+      ],
+      "frameIds": [
+        "f001"
+      ],
+      "transcriptIds": [],
+      "startMs": 0,
+      "endMs": 6000,
+      "importance": 0.7
+    },
+    {
+      "eventId": "e002",
+      "description": "A blue square replaces the red square.",
+      "certainty": "observed",
+      "confidence": 0.99,
+      "sceneIds": [
+        "s002"
+      ],
+      "frameIds": [
+        "f002"
+      ],
+      "transcriptIds": [],
+      "startMs": 6000,
+      "endMs": 12000,
+      "importance": 0.8
+    }
+  ],
+  "warnings": []
+}

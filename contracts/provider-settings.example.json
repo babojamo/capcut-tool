@@ -1,0 +1,34 @@
+{
+  "mode": "free-only",
+  "paidAllowed": false,
+  "dailyBudgetUsd": 0,
+  "monthlyBudgetUsd": 0,
+  "jobBudgetUsd": 0,
+  "maxConcurrentCloudRequests": 1,
+  "gemini": {
+    "analysisModel": null,
+    "storyModel": null,
+    "ttsModel": null,
+    "voiceId": null,
+    "credentialReference": null,
+    "billingProfileId": null,
+    "freeTierVerified": false,
+    "verifiedUtc": null
+  },
+  "openAi": {
+    "storyModel": null,
+    "credentialReference": null,
+    "billingProfileId": null,
+    "enabled": false
+  },
+  "priceSnapshotId": null,
+  "cloudConsentRequired": true,
+  "local": {
+    "ffmpegPath": null,
+    "ffprobePath": null,
+    "whisperModelPath": null,
+    "preferGpu": true,
+    "maxInputMinutes": 120,
+    "maxInputBytes": 21474836480
+  }
+}

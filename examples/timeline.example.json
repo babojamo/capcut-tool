@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "sourceId": "fixture-01",
+  "revisionId": "r001",
+  "sourceDurationMs": 12000,
+  "targetDurationMs": 6000,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "sampleRate": 48000,
+  "totalFrames": 180,
+  "segments": [
+    {
+      "segmentId": "n001",
+      "audioAssetId": "audio001",
+      "audioStartSample": 0,
+      "audioSampleCount": 144000,
+      "outputStartFrame": 0,
+      "outputFrameCount": 90,
+      "clips": [
+        {
+          "sceneId": "s001",
+          "sourceStartMs": 0,
+          "sourceEndMs": 3000,
+          "outputStartFrame": 0,
+          "outputFrameCount": 90,
+          "cropMode": "fit"
+        }
+      ]
+    },
+    {
+      "segmentId": "n002",
+      "audioAssetId": "audio002",
+      "audioStartSample": 144000,
+      "audioSampleCount": 144000,
+      "outputStartFrame": 90,
+      "outputFrameCount": 90,
+      "clips": [
+        {
+          "sceneId": "s002",
+          "sourceStartMs": 6000,
+          "sourceEndMs": 9000,
+          "outputStartFrame": 90,
+          "outputFrameCount": 90,
+          "cropMode": "fit"
+        }
+      ]
+    }
+  ]
+}
