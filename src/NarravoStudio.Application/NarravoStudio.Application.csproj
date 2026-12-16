@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../NarravoStudio.Domain/NarravoStudio.Domain.csproj"/>
+
+
+  </ItemGroup>
+</Project>

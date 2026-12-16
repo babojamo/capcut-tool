@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../NarravoStudio.Application/NarravoStudio.Application.csproj"/>
+    <PackageReference Include="OpenCvSharp4"/>
+    <PackageReference Include="OpenCvSharp4.runtime.win.slim"/>
+
+
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="Models/haarcascade_frontalface_alt2.xml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

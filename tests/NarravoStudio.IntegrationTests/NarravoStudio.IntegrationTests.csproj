@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/NarravoStudio.AI/NarravoStudio.AI.csproj"/>
+    <ProjectReference Include="../../src/NarravoStudio.MediaEngine/NarravoStudio.MediaEngine.csproj"/>
+    <ProjectReference Include="../../src/NarravoStudio.Infrastructure/NarravoStudio.Infrastructure.csproj"/>
+    <PackageReference Include="Microsoft.NET.Test.Sdk"/>
+    <PackageReference Include="xunit"/>
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all"/>
+    <None Include="../../examples/*.json" Link="examples/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+</Project>

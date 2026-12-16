@@ -22,7 +22,7 @@ tests/
  docs/ contracts/ examples/ prompts/
 ```
 
-Domain and Application target net10.0 where possible. Desktop targets net10.0-windows and x64. Windows-specific adapters may target net10.0-windows; keep pure tests portable. Application depends on Domain; MediaEngine/AI/Infrastructure depend on Application and Domain; Desktop/CLI compose adapters. No adapter-to-adapter cyclic dependencies. Use composition root to inject media tools into AI if needed. Use central package versions and lock files; pin actual validated versions, not speculative numbers.
+Domain and Application target net9.0 where possible. Desktop targets net9.0-windows and x64. Windows-specific adapters may target net9.0-windows; keep pure tests portable. Application depends on Domain; MediaEngine/AI/Infrastructure depend on Application and Domain; Desktop/CLI compose adapters. No adapter-to-adapter cyclic dependencies. Use composition root to inject media tools into AI if needed. Use central package versions and lock files; pin actual validated versions, not speculative numbers.
 
 ## Contracts (illustrative C# signatures)
 
@@ -35,13 +35,12 @@ public interface IStoryGenerator { Task<StoryScript> GenerateAsync(StoryRequest 
 public interface IVoiceoverProvider { Task<VoiceAudio> SynthesizeAsync(VoiceRequest request, CancellationToken ct); }
 public interface ITimelineBuilder { EditDecisionList Build(TimelineRequest request); }
 public interface ICaptionAligner { Task<CaptionTrack> AlignAsync(AlignmentRequest request, CancellationToken ct); }
-public interface IVideoRenderer { Task<RenderResult> RenderAsync(EditDecisionList timeline, IProgress<StageProgress> progress, CancellationToken ct); }
-public interface IQualityValidator { Task<QualityReport> ValidateAsync(RenderResult result, CancellationToken ct); }
+public interface ICapCutDraftBuilder { Task<CapCutDraft> BuildAsync(EditDecisionList timeline, CancellationToken ct); }
 public interface ISecretStore { Task<string?> ReadAsync(string key, CancellationToken ct); Task SaveAsync(string key, string value, CancellationToken ct); }
 public interface IUsagePolicy { Task<UsageReservation> ReserveAsync(UsageRequest request, CancellationToken ct); }
 ```
 
-Interfaces belong to Application except pure domain policies. Requests/results are typed and validated. Provider adapter receives a policy-guarded HTTP client or coordinator; no unrestricted bypass. Cancellation must reach native process, HTTP, file I/O and polling. Use typed errors: InvalidInput, DependencyMissing, DiskFull, CloudConsentRequired, CredentialsMissing, ModelUnavailable, QuotaExceeded, RateLimited, BudgetExceeded, UnknownCharge, InvalidProviderResponse, UnsafeContent, InsufficientEvidence, NeedsReview, Cancelled, RenderFailed. Include retryability, safe human message, correlation ID and stage, not credentials or raw private content.
+Interfaces belong to Application except pure domain policies. Requests/results are typed and validated. Provider adapters use the shared metered HTTP client; local consent, billing, quota and unknown-outcome checks do not gate dispatch. Cancellation must reach native process, HTTP, file I/O and polling. Use typed errors: InvalidInput, DependencyMissing, DiskFull, CredentialsMissing, ModelUnavailable, RateLimited, UnknownCharge, InvalidProviderResponse, UnsafeContent, InsufficientEvidence, NeedsReview, Cancelled, RenderFailed. Include retryability, safe human message, correlation ID and stage, not credentials or raw private content.
 
 ## Workspace
 
@@ -81,7 +80,7 @@ All IDs GUID or stable content-derived identifiers scoped to project. UTC timest
 | GenerationJob | Id, ProjectId, RevisionId, OptionsSnapshot, Status, Stage, Attempt, ErrorCode, UpdatedUtc, CancellationRequested; index Status/CreatedUtc |
 | StageCheckpoint | JobId, Stage, InputHash, OutputManifestPath, ArtifactHash, Status, CompletedUtc; unique JobId/Stage/InputHash |
 | UsageRecord | Id, JobId, Stage, Provider, Model, BillingProfileId, RequestId, Attempt, RequestedUtc, UsageJson, PriceSnapshotId, ReservedUsd, EstimatedActualUsd nullable, Outcome, IsUnknown; indexes Provider/RequestedUtc, JobId |
-| RenderOutput | Id, RevisionId, Profile, RelativePath, Hash, Size, DurationMs, QcStatus, CreatedUtc |
+| CapCutDraft | Id, RevisionId, RelativePath, Hash, DurationMs, QcStatus, CreatedUtc |
 | Template/ChannelProfile | Id, Name, SettingsJson, Version, CreatedUtc; Phase 2 richer UI |
 | AppSettings | Versioned non-secret settings; separate credential reference IDs |
 
@@ -97,17 +96,17 @@ Stages: Inspect → Evidence → Transcribe → Analyze → Script → TTS → T
 
 | Change | Invalidate / preserve |
 |---|---|
-| Source file hash / detector or sampling version | Evidence and all dependent analysis/script/timeline/render; do not trust old source IDs |
+| Source file hash / detector or sampling version | Evidence and all dependent analysis/script/timeline/draft; do not trust old source IDs |
 | Whisper model/language | Transcript and dependent analysis/script; unrelated visual-only evidence may remain |
 | Analysis provider/model/prompt | Analysis and dependent work; evidence stays |
 | Target duration / script style | Script onward; reuse analysis |
-| One narration segment | Synthesis for that text/config only, then timeline/captions/render; other audio hashes retained |
+| One narration segment | Synthesis for that text/config only, then timeline/captions/draft; other audio hashes retained |
 | Voice / voice style / language | Affected TTS onward; language change may require script regeneration |
-| Clip trim/replace / crop | Timeline and rendering; preserve valid narration; realign captions only if output offsets change |
-| Font/color/theme | Subtitle styling and render only; retain alignment |
-| Encoder/music/output size | Render/QC, plus timeline if aspect crop plan changes; retain analysis/TTS |
+| Clip trim/replace / crop | Timeline and draft; preserve valid narration; realign captions only if output offsets change |
+| Font/color/theme | Subtitle styling and draft only; retain alignment |
+| Music/canvas size | Draft/QC, plus timeline if aspect crop plan changes; retain analysis/TTS |
 
-Cache key = SHA256 of canonical JSON with stage version, schema version, source hash, referenced artifact hashes, relevant settings, exact model/provider/prompt revision and voice options. Include billing/consent isolation if necessary for sensitive data. Use invariant ordering and encoding; no timestamps/random IDs unless actual semantic input. Cache only validated success, check file hash; no false cache hits. Cache local results, not provider paid caching by default.
+Cache key = SHA256 of canonical JSON with stage version, schema version, source hash, referenced artifact hashes, relevant settings, exact model/provider/prompt revision and voice options. Use invariant ordering and encoding; no timestamps/random IDs unless actual semantic input. Cache only validated success, check file hash; no false cache hits. Cache local results, not provider paid caching by default.
 
 ## Native dependency strategy
 

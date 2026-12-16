@@ -1,0 +1,8 @@
+# Phase 2 dependency notes
+
+## Local smart crop
+
+- `OpenCvSharp4` and `OpenCvSharp4.runtime.win.slim` are pinned at `4.14.0.20261127`. The managed wrapper targets .NET 8 or later and the Windows slim runtime contains OpenCV's object detection module; the app needs image decode, cascade, and HOG functionality. It adds about 39 MB of native package before publish compression. Sources: [OpenCvSharp NuGet package](https://www.nuget.org/packages/OpenCvSharp4/4.14.0.20261127), [Windows slim runtime package](https://www.nuget.org/packages/OpenCvSharp4.runtime.win.slim/4.14.0.20261127).
+- Both packages declare Apache-2.0 on NuGet. Include their license and OpenCV notice material in the Phase 2 distribution manifest.
+- `Models/haarcascade_frontalface_alt2.xml` comes from the official OpenCV `4.x` repository at `data/haarcascades/haarcascade_frontalface_alt2.xml`. Its embedded Intel License Agreement permits redistribution if the copyright notice, conditions and disclaimer are retained. The original header is included unmodified. SHA-256: `7b0c967d9abbdfbde025eb9c786947d151b6426040d07a8f9562ed8fd90724b4`. Source: [official cascade file](https://github.com/opencv/opencv/blob/4.x/data/haarcascades/haarcascade_frontalface_alt2.xml).
+- OpenCV runs locally against sampled frames already extracted for scene analysis. No frames are uploaded for crop detection. The cascade and built-in HOG people detector provide a heuristic confidence score rather than calibrated probabilities. The current detector recognizes frontal faces and upright people; other objects, profiles, occlusion, and low-confidence results use the persisted fit/pad fallback.

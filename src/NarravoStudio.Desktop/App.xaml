@@ -1,0 +1,154 @@
+<Application x:Class="NarravoStudio.Desktop.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    StartupUri="MainWindow.xaml" ThemeMode="Dark">
+    <Application.Resources>
+        <SolidColorBrush x:Key="StudioBackground" Color="#101113"/>
+        <SolidColorBrush x:Key="StudioSurface" Color="#181A1E"/>
+        <SolidColorBrush x:Key="StudioRaised" Color="#202328"/>
+        <SolidColorBrush x:Key="StudioBorder" Color="#30343B"/>
+        <SolidColorBrush x:Key="StudioText" Color="#E4E7EA"/>
+        <SolidColorBrush x:Key="StudioMuted" Color="#A0A5AD"/>
+        <SolidColorBrush x:Key="StudioAccent" Color="#36D6C3"/>
+        <SolidColorBrush x:Key="StudioAccentDark" Color="#173F3C"/>
+
+        <Style TargetType="Window">
+            <Setter Property="Background" Value="{StaticResource StudioBackground}"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Margin" Value="0,0,8,6"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Background" Value="{StaticResource StudioRaised}"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#2A2E34"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource StudioAccent}"/>
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource StudioAccent}"/>
+                    <Setter Property="BorderThickness" Value="2"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value=".48"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Margin" Value="0,4,8,8"/>
+            <Setter Property="Padding" Value="7,5"/>
+            <Setter Property="Background" Value="#111316"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource StudioAccent}"/>
+            <Setter Property="SelectionBrush" Value="#365F5B"/>
+        </Style>
+        <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+            <Setter Property="Background" Value="#111316"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+            <Setter Property="CaretBrush" Value="{StaticResource StudioAccent}"/>
+        </Style>
+        <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Margin" Value="0,4,8,8"/>
+            <Setter Property="MinWidth" Value="105"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Background" Value="#E4E7EA"/>
+            <Setter Property="Foreground" Value="#111316"/>
+            <Setter Property="BorderBrush" Value="#737982"/>
+            <Setter Property="TextElement.Foreground" Value="#111316"/>
+        </Style>
+        <Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+            <Setter Property="Background" Value="#E4E7EA"/>
+            <Setter Property="Foreground" Value="#111316"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="{StaticResource StudioAccentDark}"/>
+                    <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#D1D5D9"/>
+                    <Setter Property="Foreground" Value="#4C535B"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Margin" Value="0,5,10,8"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style TargetType="TabControl" BasedOn="{StaticResource {x:Type TabControl}}">
+            <Setter Property="Background" Value="{StaticResource StudioBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+        </Style>
+        <Style TargetType="TabItem" BasedOn="{StaticResource {x:Type TabItem}}">
+            <Setter Property="Padding" Value="16,9"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioMuted}"/>
+            <Setter Property="Background" Value="{StaticResource StudioBackground}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Foreground" Value="{StaticResource StudioAccent}"/>
+                    <Setter Property="Background" Value="{StaticResource StudioSurface}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+            <Setter Property="Background" Value="{StaticResource StudioSurface}"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+            <Setter Property="RowBackground" Value="#191B1F"/>
+            <Setter Property="AlternatingRowBackground" Value="#1D2024"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="#292D33"/>
+            <Setter Property="VerticalGridLinesBrush" Value="#24282E"/>
+            <Setter Property="ColumnHeaderHeight" Value="32"/>
+            <Setter Property="RowHeight" Value="32"/>
+            <Setter Property="CanUserResizeRows" Value="False"/>
+        </Style>
+        <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+            <Setter Property="Background" Value="#24272C"/>
+            <Setter Property="Foreground" Value="{StaticResource StudioMuted}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="7,3"/>
+        </Style>
+        <Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+            <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource StudioAccentDark}"/>
+                    <Setter Property="Foreground" Value="{StaticResource StudioText}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+            <Setter Property="Foreground" Value="{StaticResource StudioAccent}"/>
+            <Setter Property="Background" Value="{StaticResource StudioRaised}"/>
+        </Style>
+        <Style TargetType="Slider" BasedOn="{StaticResource {x:Type Slider}}">
+            <Setter Property="Foreground" Value="{StaticResource StudioAccent}"/>
+        </Style>
+        <Style TargetType="Border" x:Key="PanelSurface">
+            <Setter Property="Background" Value="{StaticResource StudioSurface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource StudioBorder}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+        </Style>
+    </Application.Resources>
+</Application>

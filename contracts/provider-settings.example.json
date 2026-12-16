@@ -1,10 +1,6 @@
 {
-  "mode": "free-only",
-  "paidAllowed": false,
-  "dailyBudgetUsd": 0,
-  "monthlyBudgetUsd": 0,
-  "jobBudgetUsd": 0,
-  "maxConcurrentCloudRequests": 1,
+  "providerCallPolicy": "configured-credential",
+  "usageTracking": "informational",
   "gemini": {
     "analysisModel": null,
     "storyModel": null,
@@ -12,17 +8,14 @@
     "voiceId": null,
     "credentialReference": null,
     "billingProfileId": null,
-    "freeTierVerified": false,
-    "verifiedUtc": null
+    "billingProfileId": null
   },
   "openAi": {
     "storyModel": null,
     "credentialReference": null,
-    "billingProfileId": null,
-    "enabled": false
+    "billingProfileId": null
   },
   "priceSnapshotId": null,
-  "cloudConsentRequired": true,
   "local": {
     "ffmpegPath": null,
     "ffprobePath": null,

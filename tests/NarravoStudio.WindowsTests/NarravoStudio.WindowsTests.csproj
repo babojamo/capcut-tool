@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net9.0-windows</TargetFramework><PlatformTarget>x64</PlatformTarget><UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable><IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/NarravoStudio.Desktop/NarravoStudio.Desktop.csproj"/>
+    <ProjectReference Include="../../src/NarravoStudio.AI/NarravoStudio.AI.csproj"/>
+    <ProjectReference Include="../../src/NarravoStudio.MediaEngine/NarravoStudio.MediaEngine.csproj"/>
+    <PackageReference Include="LibVLCSharp.WPF"/>
+    <PackageReference Include="VideoLAN.LibVLC.Windows"/>
+    <PackageReference Include="Microsoft.NET.Test.Sdk"/>
+    <PackageReference Include="xunit"/>
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all"/>
+  </ItemGroup>
+</Project>

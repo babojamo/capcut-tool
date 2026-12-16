@@ -1,6 +1,6 @@
 # Testing, validation and release
 
-Use xUnit and deterministic fixtures. Test-only fake AI providers and recorded sanitized responses must be clearly labeled. Default automated test suite performs no external calls. Build/test on Windows x64 with .NET 10; Linux may run portable core tests but cannot prove WPF/native behavior. Record commands, actual exit codes and environment. No claims of success without evidence.
+Use xUnit and deterministic fixtures. Test-only fake AI providers and recorded sanitized responses must be clearly labeled. Default automated test suite performs no external calls. Build/test on Windows x64 with the SDK pinned in `global.json`; Linux may run portable core tests but cannot prove WPF/native behavior. Record commands, actual exit codes and environment. No claims of success without evidence.
 
 ## Test matrix
 
@@ -16,19 +16,19 @@ Use xUnit and deterministic fixtures. Test-only fake AI providers and recorded s
 | T08 | PCM MIME/rate/bit depth mismatch, empty audio, truncated audio | Reject invalid TTS; no alternate voice; actual sample duration |
 | T09 | Timeline quantization, multiple beats, insufficient footage, long/short script | No gaps, correct duration; NeedsReview when infeasible |
 | T10 | Caption alignment / low confidence / non-Latin / escaping ASS | Actual cues monotonic, no fake word highlighting or markup injection |
-| T11 | Render landscape/portrait and all configured durations from synthetic fixtures | H.264/AAC, 1080p, 30fps, decode, duration/QC pass where feasible |
+| T11 | Generate landscape/portrait CapCut drafts and configured/manual or automatic durations from synthetic fixtures | Draft tracks, media references, caption blocks and scheduled duration validate |
 | T12 | NVENC unavailable / runtime failure | Real probe and CPU fallback, warning; no false GPU claim |
-| T13 | Free mode unverified tier / paid model / missing consent / quota | No external dispatch; actionable block |
-| T14 | Concurrent budget reservation, stale price, unknown billed timeout | Fail closed, retain reservation; no automatic duplicate paid call |
+| T13 | Configured key with no tier/quota/price settings or false legacy permission flags | Request dispatches; usage is journaled |
+| T14 | Unknown billed timeout followed by resume | Replay is allowed and creates a new journal entry |
 | T15 | Cancel during FFmpeg / HTTP / retry; kill app mid-stage | Processes stop, validated checkpoints survive, unknown calls journaled |
 | T16 | Cache hash change / missing artifact / second variant | Correct invalidation, compatible analysis reused |
 | T17 | API key redaction / DPAPI / malicious path or junction / export overwrite | No leak, path escape or silent overwrite |
 | T18 | UI interaction during render / keyboard / DPI / playback | Responsive, accessible, actual preview |
 | T19 | Real Gemini analysis + story + TTS end-to-end | Actual authorized media output, usage evidence, manually reviewed |
-| T20 | Optional real OpenAI story with approved budget | Valid structured script and recorded usage; otherwise unverified |
+| T20 | Optional real OpenAI story with configured credential | Valid structured script and recorded usage; otherwise unverified |
 | T21 | Phase 2 edit and revision rollback | Other narration hashes unchanged, correct reflow |
 | T22 | Phase 2 crop tracking / no subject / multi-subject | Stable crop or safe fallback, override retained |
-| T23 | Phase 2 batch and multiple variants | Durable queue, no duplicate work, cost policy preserved |
+| T23 | Phase 2 batch and multiple variants | Durable queue, no duplicate work, informational usage recorded |
 | T24 | Phase 2 clean install / upgrade / uninstall | Native dependencies work; user project data preserved |
 
 ## Fixtures and reproducible smoke
@@ -44,11 +44,11 @@ dotnet test NarravoStudio.sln -c Release --no-build
 pwsh ./scripts/New-TestFixtures.ps1
 dotnet run --project src/NarravoStudio.Cli -- doctor
 dotnet run --project src/NarravoStudio.Cli -- generate --input ./fixtures/story.mp4 --profile reel --duration 60 --fake-providers --output ./artifacts/fake
-# After configuring a verified free-tier project, consent, and authorized local media:
-dotnet run --project src/NarravoStudio.Cli -- generate --input ./fixtures/owned-story.mp4 --profile reel --duration 60 --mode free-only --provider gemini --allow-cloud --output ./artifacts/live
+# After configuring a provider key and authorized local media:
+dotnet run --project src/NarravoStudio.Cli -- generate --input ./fixtures/owned-story.mp4 --profile reel --duration 60 --provider gemini --output ./artifacts/live
 ```
 
-Use explicit test mode for short fixture durations; never expose fake production result as success. Run 5/10-minute live outputs with sufficient authorized source after consent and quota preflight. If free quota exhausted, record blocked, preserve checkpoints and resume later manually. Do not switch to paid automatically. OpenAI live test requires separate explicit authorization.
+Use explicit test mode for short fixture durations; never expose fake production result as success. Run 5/10-minute live outputs with sufficient authorized source. If the provider rejects a request for quota or billing reasons, preserve checkpoints and resume after resolving the provider-side issue. OpenAI calls may incur charges to its configured account.
 
 ## QC rubric and acceptance
 

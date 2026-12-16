@@ -21,3 +21,9 @@ fixtures/
 *.log
 secrets.json
 appsettings.Local.json
+
+# Local credentials, models and diagnostics
+*.dpapi
+ggml-*.bin
+*.db-journal
+*.partial

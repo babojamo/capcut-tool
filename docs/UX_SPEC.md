@@ -8,9 +8,9 @@ Use WPF with compact, familiar desktop editor conventions. Native title bar or a
 |---|---|---|
 | Projects | Search/sort, new/open/rename, last status, delete confirmation, open folder | Duplicate configuration, variants, filters |
 | New Project | Local file import, source metadata, profile, target duration, style, language, voice, caption preset, AI mode, cost/consent preflight | Saved channel profiles, richer template preview |
-| Studio | Source/result preview, read-only storyboard and narration, progress and QC, export | Source/result panes, adjustable timeline, trim/replace, narration/caption editor, undo/redo |
+| Translate | Choose a source video, target language and voice vibe; one action builds and opens an editable CapCut translation project | Source/result preview, playback, recap tools behind collapsed expanders |
 | Render Queue | Single active job, queued, progress, cancel/pause/resume/retry, error info | Batch, reorder, priority, quota scheduling |
-| Settings | Media/model paths, doctor, API credentials, model/voice selection, free-only/paid mode, budget and privacy | Model management, advanced performance/cache controls |
+| Settings | Media/model paths, doctor, API credentials, model/voice selection, provider data disclosure, informational usage | Model management, advanced performance/cache controls |
 | Usage | Per-job calls/tokens, cost estimate, unknown reservations, quota warnings | Filterable summaries, CSV, cache metrics |
 | Templates | Built-in output/story/caption presets | Editable reusable brand/channel templates, licensed music library |
 
@@ -18,8 +18,8 @@ Use WPF with compact, familiar desktop editor conventions. Native title bar or a
 
 1. Import video via file picker or drag/drop. Show duration, resolution, file size, audio availability, disk estimate, warnings; reject invalid input before generation. Local preview should work without cloud credentials.
 2. Select Reel 9:16 (30/60/90/180s) or Recap 16:9 (5/10m). Default Reel 60s. If requested output longer than source or material insufficient, offer shorter target; never promise meaningful generation from arbitrary short clips.
-3. Style: cinematic recap, documentary, energetic short. English baseline; show only validated additional languages. Voice dropdown uses verified Gemini voices with style description. Preview button discloses cost and requires same policy; no fake audio. Caption theme (phrase, minimal, off); optional music file with rights confirmation.
-4. Processing mode: Free-only default (Gemini analysis/story and TTS); paid-enabled (Gemini analysis, Gemini/OpenAI script, Gemini TTS). Show selected exact model and tier, cloud data scope, quota, estimated upper bound and potential unknown charges. Confirm rights and cloud data consent before first transfer. If free project/model cannot be verified, Generate is blocked with setup instructions.
+3. Style: recap, documentary, lively. Narration language: English or Tagalog. Voice uses the configured Gemini TTS voice and the selected delivery style. Preview button discloses cost and requires same policy; no fake audio. Caption theme (phrase, minimal, off); optional music file with rights confirmation.
+4. Provider use: configured credentials enable Gemini analysis/story/TTS and optional OpenAI script calls. Disclose selected models, cloud data scope, and that provider billing/account limits apply. No local consent prompt, quota ceiling, price-verification gate, or spending cap is enforced. Usage/cost estimates are informational.
 5. Generate creates persisted job and navigates to Studio/Queue. Show actual stage, completed artifacts, elapsed time, cancellable status, quota pause and actions. Avoid fabricated percent or ETA. Preserve completed work.
 
 ## Studio layout
@@ -45,6 +45,10 @@ Use WPF with compact, familiar desktop editor conventions. Native title bar or a
 ```
 
 Phase 1 can use a virtualized storyboard table instead of a true timeline; rows show thumbnail, source range, output range, evidence, narration, audio duration and warnings. LibVLC preview displays actual exported video, supports play/pause, seek, volume and aspect. Use native player lifecycle and test WPF airspace; render captions into preview rather than relying on untested WPF overlays. No playback on missing media. Phase 2 selection/seek sync, zoom/scrub, trim within validated source interval, replacement from eligible scenes, crop anchor, cue text edits, narration regenerate; each save creates revision, undo/redo restores state. Render from saved validated timeline; never allow invalid overlaps or out-of-bounds trims.
+
+## Translate flow
+
+Open **Translate**, choose or change the source video, select a target language and voice vibe (Natural, Calm, Lively, Energetic, Documentary), then choose **Translate video → CapCut**. No recap is required. Whisper transcribes speech locally; after the provider-transfer confirmation, only transcript text goes to the selected writing provider and translated text goes to Gemini TTS. Keep the original video, mute its audio, and place the translated narration and captions on separate editable CapCut tracks. Keep the user on the main translation screen while choosing options; put recap creation and its editing tools behind collapsed expanders.
 
 ## UI states and errors
 

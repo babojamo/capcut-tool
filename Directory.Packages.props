@@ -1,0 +1,21 @@
+<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally><NuGetAuditMode>all</NuGetAuditMode></PropertyGroup><ItemGroup>
+  <PackageVersion Include="Whisper.net" Version="1.9.0"/>
+  <PackageVersion Include="Whisper.net.Runtime" Version="1.9.0"/>
+  <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.16"/>
+  <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="9.0.0"/>
+  <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="9.0.16"/>
+  <PackageVersion Include="Serilog" Version="4.3.0"/>
+  <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0"/>
+  <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0"/>
+  <PackageVersion Include="LibVLCSharp.WPF" Version="3.10.2"/>
+  <PackageVersion Include="VideoLAN.LibVLC.Windows" Version="3.0.23"/>
+  <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1"/>
+  <PackageVersion Include="xunit" Version="2.9.3"/>
+  <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5"/>
+  <PackageVersion Include="JsonSchema.Net" Version="9.7.3"/><PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.16"/>
+  <PackageVersion Include="OpenCvSharp4" Version="4.14.0.20261127"/>
+  <PackageVersion Include="OpenCvSharp4.runtime.win.slim" Version="4.14.0.20261127"/>
+</ItemGroup></Project>
+
+
+

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType></PropertyGroup>
+  <ItemGroup><Compile Include="../Composition/LocalHost.cs" Link="LocalHost.cs"/>
+    <ProjectReference Include="../NarravoStudio.AI/NarravoStudio.AI.csproj"/>
+    <ProjectReference Include="../NarravoStudio.MediaEngine/NarravoStudio.MediaEngine.csproj"/>
+    <ProjectReference Include="../NarravoStudio.Infrastructure/NarravoStudio.Infrastructure.csproj"/>
+
+
+  </ItemGroup>
+</Project>
+

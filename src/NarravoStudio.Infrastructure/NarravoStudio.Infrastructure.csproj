@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../NarravoStudio.Application/NarravoStudio.Application.csproj"/>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite"/>
+    <PackageReference Include="System.Security.Cryptography.ProtectedData"/>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
+    <PackageReference Include="Serilog"/>
+    <PackageReference Include="Serilog.Sinks.File"/>
+
+  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all"/></ItemGroup>
+</Project>
+

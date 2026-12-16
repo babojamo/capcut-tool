@@ -1,0 +1,319 @@
+<Window x:Class="NarravoStudio.Desktop.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vlc="clr-namespace:LibVLCSharp.WPF;assembly=LibVLCSharp.WPF"
+    Title="Narravo Studio" Width="1360" Height="850" MinWidth="900" MinHeight="580" UseLayoutRounding="True" SnapsToDevicePixels="True" Loaded="OnLoaded" Closing="OnClosing"
+    Background="{StaticResource StudioBackground}" Foreground="{StaticResource StudioText}">
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+G" Command="{Binding GenerateCommand}"/>
+        <KeyBinding Gesture="Ctrl+Shift+C" Command="{Binding CancelCommand}"/>
+        <KeyBinding Gesture="Ctrl+Shift+E" Command="{Binding ExportCommand}"/>
+    </Window.InputBindings>
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Padding="20,12" Margin="0,0,0,12" BorderBrush="{StaticResource StudioBorder}" BorderThickness="0,0,0,1" Background="{StaticResource StudioBackground}">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <Border Width="34" Height="34" CornerRadius="7" Background="{StaticResource StudioAccentDark}" VerticalAlignment="Center" Margin="0,0,11,0">
+                    <TextBlock Text="N" Foreground="{StaticResource StudioAccent}" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Narravo Studio" FontSize="19" FontWeight="SemiBold"/>
+                    <TextBlock Text="Translate a video, then edit in CapCut" FontSize="11" Foreground="{StaticResource StudioMuted}"/>
+                </StackPanel>
+                <Border Grid.Column="2" BorderBrush="{StaticResource StudioBorder}" BorderThickness="1" CornerRadius="12" Padding="10,5" VerticalAlignment="Center">
+                    <TextBlock Text="CAPCUT PROJECT WORKSPACE" Foreground="{StaticResource StudioAccent}" FontSize="10" FontWeight="SemiBold"/>
+                </Border>
+            </Grid>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Padding="10,8" Margin="16,8,16,12" BorderBrush="{StaticResource StudioBorder}" BorderThickness="1" CornerRadius="5" Background="{StaticResource StudioSurface}">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" MaxHeight="48" ToolTip="{Binding Status}" AutomationProperties.LiveSetting="Polite" Foreground="{StaticResource StudioMuted}"/>
+        </Border>
+        <TabControl x:Name="Views" SelectedIndex="{Binding Tab}" AutomationProperties.Name="Studio views">
+            <TabItem Header="_Projects">
+                <DockPanel Margin="12">
+                    <StackPanel DockPanel.Dock="Top">
+                        <WrapPanel>
+                            <Button Content="_Import video…" Command="{Binding ImportCommand}"/>
+                            <Button Content="_Open in Studio" Command="{Binding OpenCommand}"/>
+                            <Button Content="_Rename" Command="{Binding RenameCommand}"/>
+                            <Button Content="_Folder" Command="{Binding OpenFolderCommand}"/>
+                            <Button Content="_Delete…" Command="{Binding DeleteCommand}"/>
+                            <Button Content="Generate selected batch" Command="{Binding GenerateBatchCommand}" ToolTip="Select up to 12 sources below; jobs run sequentially with the current Studio settings."/>
+                            <TextBox Width="165" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                                AutomationProperties.Name="Search projects" ToolTip="Search projects"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <DataGrid x:Name="ProjectsGrid" ItemsSource="{Binding VisibleProjects}" SelectedItem="{Binding SelectedProject}" AutoGenerateColumns="False"
+                        IsReadOnly="True" EnableRowVirtualization="True" SelectionMode="Extended" SelectionUnit="FullRow"
+                        SelectionChanged="OnBatchSelectionChanged" AutomationProperties.Name="Projects">
+                        <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="AutomationProperties.Name" Value="{Binding Name}"/></Style></DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Project" Binding="{Binding Name}" Width="2*"/>
+                            <DataGridTextColumn Header="Source" Binding="{Binding FileName}" Width="2*"/>
+                            <DataGridTextColumn Header="Last updated (UTC)" Binding="{Binding UpdatedUtc, StringFormat=g}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="_Translate">
+                <Grid x:Name="StudioLayout" Margin="16,4,16,12" SizeChanged="OnStudioSizeChanged">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                    <Grid Grid.Column="0" Margin="0,0,12,0"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="3*"/><RowDefinition Height="Auto"/><RowDefinition x:Name="StoryboardRow" Height="*"/></Grid.RowDefinitions>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="{Binding ProjectName}" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding ProjectInfo}" TextWrapping="Wrap" Opacity=".8" Margin="0,4,0,10"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" x:Name="PreviewSurface" Background="#090A0C" BorderBrush="{StaticResource StudioBorder}" BorderThickness="1" CornerRadius="6" ClipToBounds="True" Padding="4"><vlc:VideoView x:Name="Preview" Focusable="False" IsTabStop="False" Background="#090A0C" AutomationProperties.Name="Source or result video"/></Border>
+                        <StackPanel Grid.Row="2" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding PlaybackStatus}" TextWrapping="Wrap"/>
+                            <Slider x:Name="Seek" Minimum="0" Maximum="1" ValueChanged="OnSeek" AutomationProperties.Name="Seek playback"/>
+                            <WrapPanel>
+                                <Button Content="S_ource" Command="{Binding SourceCommand}"/>
+                                <Button Content="_Result" Command="{Binding ResultCommand}"/>
+                                <Button Content="Pla_y / Pause" Click="OnPlayPause"/>
+                                <TextBlock Text="Volume" VerticalAlignment="Center"/>
+                                <Slider Width="92" Margin="6,0,0,0" VerticalAlignment="Center" Minimum="0" Maximum="100" Value="80" ValueChanged="OnVolume" AutomationProperties.Name="Playback volume"/>
+                            </WrapPanel>
+                        </StackPanel>
+                        <Expander Grid.Row="3" Header="Recap storyboard" IsExpanded="False" Margin="0,5,0,0">
+                          <DataGrid x:Name="StoryboardGrid" AutoGenerateColumns="False" IsReadOnly="False" ItemsSource="{Binding Storyboard}"
+                                      SelectedItem="{Binding SelectedStoryboard}"
+                                      EnableRowVirtualization="True" AutomationProperties.Name="Source-linked storyboard">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Output" Binding="{Binding Output}" Width="65" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="Scene ID" Width="105">
+                                <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding SceneId}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                <DataGridTemplateColumn.CellEditingTemplate><DataTemplate>
+                                    <ComboBox ItemsSource="{Binding SceneChoices}" SelectedItem="{Binding SceneId, UpdateSourceTrigger=PropertyChanged}"/>
+                                </DataTemplate></DataGridTemplateColumn.CellEditingTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridCheckBoxColumn Header="Smart crop" Binding="{Binding UseSmartCrop, UpdateSourceTrigger=PropertyChanged}" Width="78"/>
+                            <DataGridTextColumn Header="Crop X 0–1" Binding="{Binding CropX, UpdateSourceTrigger=LostFocus, StringFormat=F2}" Width="78"/>
+                            <DataGridTextColumn Header="Crop Y 0–1" Binding="{Binding CropY, UpdateSourceTrigger=LostFocus, StringFormat=F2}" Width="78"/>
+                            <DataGridTextColumn Header="Source start ms" Binding="{Binding SourceStartMs, UpdateSourceTrigger=LostFocus}" Width="94"/>
+                            <DataGridTextColumn Header="Source end ms" Binding="{Binding SourceEndMs, UpdateSourceTrigger=LostFocus}" Width="94"/>
+                            <DataGridTextColumn Header="Narration (read-only)" Binding="{Binding Narration}" Width="*" IsReadOnly="True"/>
+                                </DataGrid.Columns>
+                          </DataGrid>
+                        </Expander>
+                    </Grid>
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions><RowDefinition Height="*"/></Grid.RowDefinitions>
+                        <Border Style="{StaticResource PanelSurface}" Padding="12"/>
+                        <ScrollViewer x:Name="Inspector" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock Text="TRANSLATE YOUR VIDEO" FontSize="11" FontWeight="Bold" Foreground="{StaticResource StudioAccent}" Margin="0,2,0,4"/>
+                            <TextBlock Text="Keep the full video. Replace the spoken audio with a translated voice." TextWrapping="Wrap" Foreground="{StaticResource StudioMuted}" Margin="0,0,0,8"/>
+                            <Border Background="{StaticResource StudioRaised}" BorderBrush="{StaticResource StudioBorder}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="Source video" FontWeight="SemiBold"/>
+                                    <ComboBox ItemsSource="{Binding TranslationProjects}" SelectedItem="{Binding SelectedProject, UpdateSourceTrigger=PropertyChanged}"
+                                              DisplayMemberPath="Name" AutomationProperties.Name="Source video to translate"/>
+                                    <TextBlock Text="{Binding TranslationSourceInfo}" TextWrapping="Wrap" Foreground="{StaticResource StudioMuted}" Margin="0,2,0,4"/>
+                                    <Button Content="Import another video…" Command="{Binding ImportCommand}" IsEnabled="{Binding CanImportVideo}"
+                                            HorizontalAlignment="Left" Margin="0,0,0,5"/>
+                                    <TextBlock Text="Translate speech to" FontWeight="SemiBold"/>
+                                    <ComboBox Width="240" HorizontalAlignment="Left" ItemsSource="{Binding TranslationLanguages}" SelectedItem="{Binding TranslationLanguage}"
+                                              AutomationProperties.Name="Target language for source video translation"/>
+                                    <TextBlock Text="Voice vibe" FontWeight="SemiBold"/>
+                                    <ComboBox Width="190" HorizontalAlignment="Left" ItemsSource="{Binding VoiceVibes}" SelectedItem="{Binding TranslationVoiceVibe}"
+                                              AutomationProperties.Name="Voice delivery style for source video translation"/>
+                                    <Button x:Name="TranslateVideoButton" Content="Translate video → CapCut" Command="{Binding TranslateVideoCommand}"
+                                            IsEnabled="{Binding CanTranslateVideo}" Background="{StaticResource StudioAccent}" Foreground="#0C1716"
+                                            BorderBrush="{StaticResource StudioAccent}" FontWeight="Bold" Margin="0,4,0,2"/>
+                                    <TextBlock Text="Narravo transcribes speech on this computer. CapCut keeps the full video, mutes the original audio, and adds editable translated voice and captions." TextWrapping="Wrap" FontSize="11" Foreground="{StaticResource StudioMuted}"/>
+                                </StackPanel>
+                            </Border>
+                            <Expander Header="Create a summarized recap instead" IsExpanded="False" Margin="0,0,0,8">
+                              <StackPanel Margin="8,6,4,0">
+                            <TextBlock Text="Output" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0"/>
+                            <WrapPanel Margin="0,6,0,0">
+                                <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding Profile}" AutomationProperties.Name="Output profile"/>
+                                <ComboBox ItemsSource="{Binding Durations}" SelectedItem="{Binding Duration}" IsEnabled="{Binding ManualDurationEnabled}" AutomationProperties.Name="Manual output duration in seconds"
+                                          ToolTip="Ignored when Automatic length is selected."/>
+                                <CheckBox Content="Automatic length" IsChecked="{Binding AutomaticDuration}" VerticalAlignment="Center"
+                                          ToolTip="Narravo estimates usable story time from analyzed, source-backed scenes."/>
+                                <CheckBox Content="Low-resolution preview" IsChecked="{Binding LowResolution}" VerticalAlignment="Center"/>
+                            </WrapPanel>
+                            <TextBlock Text="Style and captions" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                            <WrapPanel>
+                                <ComboBox ItemsSource="{Binding Styles}" SelectedItem="{Binding Style}" AutomationProperties.Name="Narration style"/>
+                                <ComboBox ItemsSource="{Binding CaptionPresets}" SelectedItem="{Binding CaptionPreset}" AutomationProperties.Name="Caption preset"/>
+                            </WrapPanel>
+                            <TextBlock Text="Narration language" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                            <ComboBox ItemsSource="{Binding NarrationLanguages}" SelectedItem="{Binding NarrationLanguage}"
+                                      AutomationProperties.Name="Narration language"/>
+                            <Expander Header="Advanced options · presets, captions, voice, music, editing" IsExpanded="False" Margin="0,6,0,8">
+                                <StackPanel Margin="6,8,2,2">
+                                    <TextBlock Text="Local channel preset" FontWeight="SemiBold"/>
+                                    <TextBox Text="{Binding ChannelName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Channel preset name" ToolTip="Preset name, e.g. Travel Recaps"/>
+                                    <WrapPanel Margin="0,2,0,4">
+                                        <ComboBox Width="190" ItemsSource="{Binding ChannelPresets}" SelectedItem="{Binding SelectedChannelProfile}" DisplayMemberPath="Name" AutomationProperties.Name="Saved channel presets"/>
+                                        <Button Content="Save preset" Command="{Binding SaveChannelPresetCommand}"/>
+                                        <Button Content="Apply preset" Command="{Binding ApplyChannelPresetCommand}"/>
+                                        <Button Content="Delete preset" Command="{Binding DeleteChannelPresetCommand}"/>
+                                    </WrapPanel>
+                                    <WrapPanel>
+                                        <Button Content="Save for this project" Command="{Binding SaveProjectPreferencesCommand}"/>
+                                        <Button Content="Apply project settings" Command="{Binding ApplyProjectPreferencesCommand}"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Caption appearance" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                                    <WrapPanel>
+                                        <ComboBox ItemsSource="{Binding CaptionFonts}" SelectedItem="{Binding CaptionFont}" AutomationProperties.Name="Caption font"/>
+                                        <TextBox Width="86" Text="{Binding CaptionColor, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Caption text color" ToolTip="Six digit RGB hex, e.g. #FFFFFF"/>
+                                        <ComboBox ItemsSource="{Binding CaptionSafeAreas}" SelectedItem="{Binding CaptionSafeAreaPercent}" AutomationProperties.Name="Caption safe area percent"/>
+                                        <CheckBox Content="Highlight aligned words" IsChecked="{Binding HighlightWords}" ToolTip="Uses karaoke timing only when local Whisper alignment provides word-level timestamps with a high match score."/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Gemini voice override" FontWeight="SemiBold"/>
+                            <TextBox Text="{Binding Voice, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Gemini voice override"
+                                ToolTip="Leave blank to use the verified voice configured in Settings."/>
+                            <WrapPanel Margin="0,5,0,2">
+                                <Button x:Name="ApplyVisualEditsButton" Content="Save clip edits" Command="{Binding ApplyVisualEditsCommand}"/>
+                                <Button x:Name="UndoEditButton" Content="Undo" Command="{Binding UndoEditCommand}" IsEnabled="{Binding CanUndoEdit}"/>
+                                <Button x:Name="RedoEditButton" Content="Redo" Command="{Binding RedoEditCommand}" IsEnabled="{Binding CanRedoEdit}"/>
+                                <Button x:Name="RenderEditButton" Content="Build revision" Command="{Binding RenderEditCommand}"/>
+                            </WrapPanel>
+                            <TextBlock Text="Selected segment narration" Margin="0,6,0,2" FontWeight="SemiBold"/>
+                            <Button Content="Shorten selected cut + add another shot" Command="{Binding ShortenSelectedClipCommand}"
+                                HorizontalAlignment="Left" ToolTip="Reduce the selected storyboard Source end by at least 0.5 seconds; Narravo adds an unused analyzed scene to fill the beat."/>
+                            <TextBlock Text="Portrait smart crop detects faces or upright people on-device per shot. Low-confidence detection uses fit/pad. X/Y set the saved manual crop window (0 = top/left, 1 = bottom/right)." TextWrapping="Wrap" Margin="0,2,0,4"/>
+                            <TextBox x:Name="NarrationEditor" Text="{Binding NarrationDraft, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap"
+                                MinHeight="70" MaxHeight="150" VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Selected narration segment"/>
+                            <Button x:Name="PreviewVoiceButton" Content="Preview selected voice locally" Command="{Binding PreviewSelectedVoiceCommand}" IsEnabled="{Binding CanPreviewVoice}" HorizontalAlignment="Left"/>
+                            <Button x:Name="RegenerateNarrationButton" Content="Regenerate selected speech (Gemini TTS)" Command="{Binding RegenerateNarrationCommand}" HorizontalAlignment="Left"/>
+                            <TextBlock Text="Subtitle phrases · edit words locally; no AI request" FontSize="15" FontWeight="SemiBold" Margin="0,10,0,4"/>
+                            <DataGrid Height="220" AutoGenerateColumns="False" IsReadOnly="False" ItemsSource="{Binding CaptionEdits}"
+                                      CanUserAddRows="False" EnableRowVirtualization="True" AutomationProperties.Name="Editable subtitle phrases">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="At" Binding="{Binding Output}" Width="58" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Subtitle phrase" Binding="{Binding Text, UpdateSourceTrigger=LostFocus}" Width="*" MaxWidth="320"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <Button Content="Save subtitle edits" Command="{Binding SaveCaptionEditsCommand}" HorizontalAlignment="Left"/>
+                            <WrapPanel>
+                                <ComboBox Width="210" ItemsSource="{Binding MusicEntries}" SelectedItem="{Binding SelectedMusicEntry}" DisplayMemberPath="Name" AutomationProperties.Name="Local music library"/>
+                                <Button Content="Add music…" Command="{Binding AddMusicToLibraryCommand}"/>
+                                <Button Content="Use track" Command="{Binding ApplyMusicEntryCommand}"/>
+                                <Button Content="Remove reference" Command="{Binding RemoveMusicEntryCommand}"/>
+                                <Button Content="Remove music" Command="{Binding RemoveMusicCommand}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding MusicName}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <TextBlock Text="Music rights / license notes"/>
+                            <TextBox Text="{Binding MusicRights, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="42" MaxHeight="90" VerticalScrollBarVisibility="Auto"
+                                AutomationProperties.Name="Local music rights or license notes" ToolTip="Record ownership, license, source, or permission notes. Required when a music track is selected."/>
+                            <TextBlock Text="Cloud provider usage" FontSize="17" FontWeight="SemiBold"/>
+                            <TextBlock Text="{Binding CloudSummary}" TextWrapping="Wrap" Margin="0,6,0,6"/>
+                            <TextBlock Text="{Binding RequestEstimate}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Text="Generation automatically sends sampled images, transcript excerpts, and narration text to the selected provider. OpenAI script writing sends scene evidence to OpenAI. Narravo does not enforce a quota or spending cap; provider account limits, billing, and data terms apply. Google may use free-tier content under its terms." TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Margin="0,0,0,4"><Hyperlink NavigateUri="https://ai.google.dev/gemini-api/terms" RequestNavigate="OnNavigate">Gemini data-use terms</Hyperlink></TextBlock>
+                            <CheckBox Content="Use OpenAI for script (OpenAI billing may apply)" IsChecked="{Binding OpenAi}"/>
+                                </StackPanel>
+                            </Expander>
+                            <WrapPanel Margin="0,6,0,4">
+                                <Button x:Name="GenerateButton" ToolTip="Create a summarized recap (Ctrl+G)" Content="Generate recap" Command="{Binding GenerateCommand}"/>
+                                <Button x:Name="ExportButton" ToolTip="Package the project and install it in CapCut (Ctrl+Shift+E)" Content="Send recap to CapCut…" Command="{Binding ExportCommand}"
+                                    Background="{StaticResource StudioAccent}" Foreground="#0C1716" BorderBrush="{StaticResource StudioAccent}" FontWeight="Bold"/>
+                            </WrapPanel>
+                              </StackPanel>
+                            </Expander>
+                        </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Grid>
+            </TabItem>
+            <TabItem Header="_Jobs">
+                <DockPanel Margin="12">
+                    <StackPanel DockPanel.Dock="Top">
+                        <WrapPanel>
+                            <Button Content="_Resume / Retry" Command="{Binding ResumeCommand}"/>
+                            <Button Content="Add 9:16 variant" Command="{Binding AddPortraitVariantCommand}"/>
+                            <Button Content="Add 16:9 variant" Command="{Binding AddLandscapeVariantCommand}"/>
+                            <Button Content="Move queued up" Command="{Binding MoveQueuedUpCommand}"/>
+                            <Button Content="Move queued down" Command="{Binding MoveQueuedDownCommand}"/>
+                            <Button Content="_Pause" Command="{Binding PauseCommand}"/>
+                            <Button x:Name="CancelButton" ToolTip="Cancel (Ctrl+Shift+C)" Content="_Cancel" Command="{Binding CancelCommand}"/>
+                            <Button Content="View result" Command="{Binding ResultCommand}"/>
+                            <Button Content="Open selected in CapCut" Command="{Binding InstallSelectedJobCommand}" IsEnabled="{Binding CanInstallSelectedJob}"/>
+                            <Button Content="_Send to CapCut…" Command="{Binding ExportCommand}"/>
+                            <Button Content="Install exported project…" Command="{Binding InstallCapCutCommand}" ToolTip="Use if CapCut was open during export; close CapCut first."/>
+                            <Button Content="Relink moved media…" Command="{Binding RelinkCapCutCommand}"/>
+                        </WrapPanel>
+                        <ProgressBar Minimum="0" Maximum="1" Height="5" Value="{Binding Fraction}" IsIndeterminate="{Binding Indeterminate}"
+                                     AutomationProperties.Name="Current stage progress"/>
+                        <TextBlock Text="{Binding SelectedJob.Message}" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Jobs}" SelectedItem="{Binding SelectedJob}" AutoGenerateColumns="False"
+                              IsReadOnly="True" EnableRowVirtualization="True" SelectionMode="Single" AutomationProperties.Name="Render queue">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="115"/>
+                            <DataGridTextColumn Header="Stage" Binding="{Binding Stage}" Width="100"/>
+                            <DataGridTextColumn Header="Target (s)" Binding="{Binding Options.Seconds}" Width="90"/>
+                            <DataGridTextColumn Header="Details" Binding="{Binding Message}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="_More">
+                <TabControl x:Name="MoreViews" Margin="8" AutomationProperties.Name="Settings and usage">
+                    <TabItem Header="_Settings">
+    <DockPanel x:Name="SettingsPanel" Margin="12" SizeChanged="OnSettingsSizeChanged">
+                    <ScrollViewer x:Name="SettingsHeader" DockPanel.Dock="Top" MaxHeight="280" VerticalScrollBarVisibility="Auto"><StackPanel>
+                        <TextBlock Text="Local tools and provider profiles" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Enter absolute media-tool paths and verified model IDs. The configuration below stores no API keys. Free verification and price entries must match the exact profile, model, and stage." TextWrapping="Wrap" Margin="0,4,0,8"/>
+                        <WrapPanel>
+                            <Button Content="Sa_ve settings" Command="{Binding SaveSettingsCommand}"/>
+                            <Button Content="_Doctor" Command="{Binding DoctorCommand}"/>
+                            <Button Content="FFmpeg…" Command="{Binding FfmpegCommand}"/>
+                            <Button Content="FFprobe…" Command="{Binding FfprobeCommand}"/>
+                            <Button Content="CapCut CLI…" Command="{Binding CapCutCliCommand}"/>
+                            <Button Content="Whisper model…" Command="{Binding ModelCommand}"/>
+                        </WrapPanel>
+                        <Expander x:Name="CredentialExpander" Header="API credentials" IsExpanded="True" Margin="0,4,0,8">
+                            <WrapPanel>
+                                <ComboBox x:Name="KeyProvider" SelectedIndex="0" AutomationProperties.Name="Credential provider">
+                                    <ComboBoxItem Content="Gemini"/><ComboBoxItem Content="OpenAI"/>
+                                </ComboBox>
+                                <PasswordBox x:Name="ApiKey" Width="245" Height="31" Margin="0,4,8,8"
+                                             AutomationProperties.Name="API key for saved provider profile"/>
+                                <Button x:Name="SaveKeyButton" Content="Save key" Click="OnSaveKey" AutomationProperties.Name="Save provider API key"/>
+                                <Button Content="Clear stored key…" Click="OnClearKey"/>
+                            </WrapPanel>
+                        </Expander>
+                        <TextBlock Text="{Binding DoctorDetails}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    </StackPanel></ScrollViewer>
+                    <TextBox Text="{Binding SettingsJson, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" AcceptsTab="False"
+                        FontFamily="Consolas" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                        AutomationProperties.Name="Local settings JSON"/>
+                </DockPanel>
+                    </TabItem>
+                    <TabItem Header="_Usage">
+                <DockPanel Margin="12">
+                    <StackPanel DockPanel.Dock="Top">
+                        <WrapPanel>
+                            <Button Content="_Refresh usage" Command="{Binding RefreshCommand}"/>
+                            <Button Content="Export _CSV…" Command="{Binding ExportUsageCsvCommand}"/>
+                            <Button Content="Prune stale analysis cache…" Command="{Binding PruneCacheCommand}"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding UsageSummary}" Margin="0,6,0,10" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding CacheSummary}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <DataGrid ItemsSource="{Binding Usage}" AutoGenerateColumns="False" IsReadOnly="True"
+                              EnableRowVirtualization="True" AutomationProperties.Name="Cloud usage journal">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="UTC" Binding="{Binding At, StringFormat=g}" Width="105"/>
+                            <DataGridTextColumn Header="Provider" Binding="{Binding Call.Provider}" Width="72"/>
+                            <DataGridTextColumn Header="Model" Binding="{Binding Call.Model}" Width="*"/>
+                            <DataGridTextColumn Header="Stage" Binding="{Binding Call.Stage}" Width="70"/>
+                            <DataGridTextColumn Header="Input" Binding="{Binding Meter.Input}" Width="60"/>
+                            <DataGridTextColumn Header="Output" Binding="{Binding Meter.Output}" Width="60"/>
+                            <DataGridTextColumn Header="Reserved USD" Binding="{Binding Reserved}" Width="93"/>
+                            <DataGridTextColumn Header="Estimated USD" Binding="{Binding Actual}" Width="100"/>
+                            <DataGridTextColumn Header="Outcome" Binding="{Binding Outcome}" Width="105"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
